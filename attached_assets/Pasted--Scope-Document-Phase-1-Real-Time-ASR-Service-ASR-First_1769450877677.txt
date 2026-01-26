@@ -1,0 +1,202 @@
+  # Scope Document — Phase 1: Real-Time ASR Service (ASR-First Path)                     
+                                                                                         
+  ## 1. Objective                                                                        
+                                                                                         
+  Build a **production-ready, real-time Automatic Speech Recognition (ASR) service**     
+  that can ingest live audio streams (initially WebRTC / VoIP-style audio),              
+  transcribe speech with low latency, and emit partial + final transcripts suitable      
+  for downstream conversational AI, analytics, or call routing.                          
+                                                                                         
+  This phase **intentionally excludes speech generation (TTS)** and focuses on           
+  creating a reliable, scalable “ears” layer for future voice agents.                    
+                                                                                         
+  ---                                                                                    
+                                                                                         
+  ## 2. Success Criteria (Definition of Done)                                            
+                                                                                         
+  The ASR service is considered complete for Phase 1 when:                               
+                                                                                         
+  * ✅ Accepts **live audio streams** (16kHz mono PCM)                                   
+  * ✅ Produces **partial transcripts within <300 ms**                                   
+  * ✅ Produces **final transcripts with acceptable accuracy** on conversational         
+  speech                                                                                 
+  * ✅ Supports **multiple concurrent sessions** on a single GPU                         
+  * ✅ Can be deployed on **RunPod** with predictable hourly cost                        
+  * ✅ Exposes a **clean API** for downstream systems (LLM, IVR logic, analytics)        
+                                                                                         
+  ---                                                                                    
+                                                                                         
+  ## 3. In-Scope Capabilities                                                            
+                                                                                         
+  ### 3.1 Core ASR Engine                                                                
+                                                                                         
+  * **Model:** NVIDIA Nemotron Speech Streaming ASR (0.6B)                               
+  * **Mode:** Streaming inference with configurable chunk sizes (e.g., 80–160 ms)        
+  * **Output:**                                                                          
+                                                                                         
+  * Partial hypotheses (for responsiveness)                                              
+  * Finalized segments with punctuation and casing                                       
+                                                                                         
+  ### 3.2 Audio Ingestion                                                                
+                                                                                         
+  * Accept audio via:                                                                    
+                                                                                         
+  * WebSocket (Phase 1)                                                                  
+  * WebRTC gateway or SIP bridge (Phase 1.5 / optional)                                  
+  * Audio normalized to:                                                                 
+                                                                                         
+  * 16 kHz                                                                               
+  * Mono                                                                                 
+  * Linear PCM (float or int16)                                                          
+                                                                                         
+  ### 3.3 Session Management                                                             
+                                                                                         
+  * Each call / stream mapped to a session ID                                            
+  * Maintain per-session ASR state:                                                      
+                                                                                         
+  * Streaming cache                                                                      
+  * Partial transcript buffer                                                            
+  * Final transcript history                                                             
+  * Session lifecycle:                                                                   
+                                                                                         
+  * start → streaming → end → cleanup                                                    
+                                                                                         
+  ### 3.4 API Surface                                                                    
+                                                                                         
+  Expose a minimal API:                                                                  
+                                                                                         
+  * `POST /session/start`                                                                
+  * `WS /session/{id}/audio`                                                             
+  * `WS /session/{id}/transcript`                                                        
+  * `POST /session/{id}/end`                                                             
+                                                                                         
+  Outputs include timestamps, confidence (if available), and “partial vs final”          
+  flags.                                                                                 
+                                                                                         
+  ---                                                                                    
+                                                                                         
+  ## 4. Out of Scope (Explicitly Deferred)                                               
+                                                                                         
+  * ❌ Text-to-Speech (TTS)                                                              
+  * ❌ Emotion / sentiment inference                                                     
+  * ❌ Full duplex speech-to-speech                                                      
+  * ❌ Human-like turn-taking logic                                                      
+  * ❌ LLM reasoning or dialog orchestration                                             
+  * ❌ CRM / ticketing / business logic                                                  
+                                                                                         
+  (These are **Phase 2+**, enabled by this ASR foundation.)                              
+                                                                                         
+  ---                                                                                    
+                                                                                         
+  ## 5. Architecture (Phase 1)                                                           
+                                                                                         
+  ```                                                                                    
+  [ Audio Source ]                                                                       
+  (WebRTC / WS)                                                                          
+  |                                                                                      
+  v                                                                                      
+  [ Audio Gateway ]                                                                      
+  - resample                                                                             
+  - normalize                                                                            
+  - VAD (optional)                                                                       
+  |                                                                                      
+  v                                                                                      
+  [ ASR Service ]                                                                        
+  - Nemotron Streaming ASR                                                               
+  - GPU-backed                                                                           
+  |                                                                                      
+  v                                                                                      
+  [ Transcript Stream ]                                                                  
+  - partial text                                                                         
+  - final text                                                                           
+  |                                                                                      
+  v                                                                                      
+  [ Downstream Consumer ]                                                                
+  - logs                                                                                 
+  - LLM (future)                                                                         
+  - analytics                                                                            
+  ```                                                                                    
+                                                                                         
+  ---                                                                                    
+                                                                                         
+  ## 6. Deployment on RunPod                                                             
+                                                                                         
+  ### 6.1 Compute Target                                                                 
+                                                                                         
+  * **GPU:** RTX A5000 (24 GB) or RTX 4090                                               
+  * **Expected cost:** ~$0.16–$0.34/hour                                                 
+  * **Reasoning:**                                                                       
+                                                                                         
+  * Nemotron 0.6B fits comfortably                                                       
+  * Supports multiple concurrent streams                                                 
+  * Lowest cost tier that still feels “production-safe”                                  
+                                                                                         
+  ### 6.2 Containerization                                                               
+                                                                                         
+  * Single Docker image:                                                                 
+                                                                                         
+  * Python                                                                               
+  * PyTorch                                                                              
+  * NVIDIA NeMo                                                                          
+  * Lightweight WebSocket server (FastAPI / aiohttp)                                     
+                                                                                         
+  ### 6.3 Scaling Strategy                                                               
+                                                                                         
+  * Phase 1: single pod, multi-session                                                   
+  * Phase 1.5:                                                                           
+                                                                                         
+  * Horizontal scaling with session routing                                              
+  * Optional autoscaling for burst traffic                                               
+                                                                                         
+  ---                                                                                    
+                                                                                         
+  ## 7. Performance Targets (Realistic)                                                  
+                                                                                         
+  | Metric                     | Target                     |                            
+  | -------------------------- | -------------------------- |                            
+  | Partial transcript latency | <300 ms                    |                            
+  | Final transcript latency   | <1 sec                     |                            
+  | Concurrent sessions (4090) | 5–15 (estimate)            |                            
+  | Accuracy (clean speech)    | ~92–94%                    |                            
+  | Cost per active minute     | <$0.005 (with concurrency) |                            
+                                                                                         
+  ---                                                                                    
+                                                                                         
+  ## 8. Risks & Mitigations                                                              
+                                                                                         
+  ### Risk: Telephony audio quality                                                      
+                                                                                         
+  * **Mitigation:** resampling + filtering; prefer VoIP/HD codecs                        
+                                                                                         
+  ### Risk: GPU idle cost                                                                
+                                                                                         
+  * **Mitigation:** batch multiple sessions per GPU; scale down when idle                
+                                                                                         
+  ### Risk: Latency spikes under load                                                    
+                                                                                         
+  * **Mitigation:** cap sessions per GPU; monitor queue depth                            
+                                                                                         
+  ---                                                                                    
+                                                                                         
+  ## 9. Why ASR-First Is the Right First Move                                            
+                                                                                         
+  * ASR quality **sets the ceiling** for everything else                                 
+  * Errors early in the pipeline cascade into bad agent behavior                         
+  * ASR is easier to:                                                                    
+                                                                                         
+  * benchmark                                                                            
+  * test                                                                                 
+  * reason about                                                                         
+  * swap later if needed                                                                 
+  * Once ASR is solid, **TTS can be plugged in cleanly**                                 
+                                                                                         
+  ---                                                                                    
+                                                                                         
+  ## 10. Phase 2 Preview (Not Implemented Yet)                                           
+                                                                                         
+  * Add **Qwen3-TTS** for speech output                                                  
+  * Implement turn-taking + barge-in                                                     
+  * Add emotion / escalation logic                                                       
+  * Add LLM + tools                                                                      
+  * Move toward full phone agent                                                         
+                                                                                       
