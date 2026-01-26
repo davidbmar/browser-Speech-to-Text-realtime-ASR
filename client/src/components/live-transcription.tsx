@@ -259,8 +259,8 @@ export function LiveTranscription({
   }, [stopAudioAnalysis]);
 
   return (
-    <Card className={cn("flex flex-col", className)}>
-      <CardHeader className="pb-3">
+    <Card className={cn("flex flex-col overflow-hidden", className)}>
+      <CardHeader className="pb-3 shrink-0">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <CardTitle className="text-lg">Live Transcription</CardTitle>
@@ -287,14 +287,14 @@ export function LiveTranscription({
         </div>
       </CardHeader>
 
-      <CardContent className="flex-1 flex flex-col gap-4">
+      <CardContent className="flex-1 flex flex-col gap-4 overflow-hidden min-h-0">
         {error && (
-          <div className="p-3 rounded-md bg-destructive/10 border border-destructive/20 text-destructive text-sm">
+          <div className="p-3 rounded-md bg-destructive/10 border border-destructive/20 text-destructive text-sm shrink-0">
             {error}
           </div>
         )}
 
-        <div className="flex-1 min-h-[300px] border rounded-md bg-muted/30">
+        <div className="flex-1 min-h-0 border rounded-md bg-muted/30 overflow-hidden">
           <TranscriptDisplay
             transcripts={transcripts}
             partialText={partialText}
@@ -302,7 +302,7 @@ export function LiveTranscription({
           />
         </div>
 
-        <div className="flex items-center justify-center gap-3 pt-2">
+        <div className="flex items-center justify-center gap-3 pt-2 shrink-0">
           {!isRecording ? (
             <Button
               size="lg"
@@ -348,7 +348,7 @@ export function LiveTranscription({
           )}
         </div>
 
-        <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t">
+        <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t shrink-0">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1">
               <Volume2 className="h-3 w-3" />
