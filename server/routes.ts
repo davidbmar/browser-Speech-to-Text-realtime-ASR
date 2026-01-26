@@ -83,7 +83,7 @@ export async function registerRoutes(
           const conn = connections.get(sessionId);
           if (conn?.transcriptSocket?.readyState === WebSocket.OPEN) {
             conn.transcriptSocket.send(JSON.stringify({
-              type: "transcript",
+              messageType: "transcript",
               ...transcript,
             }));
           }
@@ -257,7 +257,7 @@ export async function registerRoutes(
       const conn = connections.get(req.params.id);
       if (conn?.transcriptSocket?.readyState === WebSocket.OPEN) {
         conn.transcriptSocket.send(JSON.stringify({
-          type: "transcript",
+          messageType: "transcript",
           ...transcript,
         }));
       }

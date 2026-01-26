@@ -1,75 +1,86 @@
 # VoiceStream ASR - Real-Time Speech Recognition Service
 
 ## Overview
+A production-ready real-time Automatic Speech Recognition (ASR) service demo that demonstrates low-latency streaming transcription. This is Phase 1 of a voice AI infrastructure project, focusing on the "ears" layer for conversational AI applications.
 
-VoiceStream ASR is a production-ready, real-time Automatic Speech Recognition (ASR) service designed to ingest live audio streams, transcribe speech with low latency, and emit partial and final transcripts for downstream conversational AI, analytics, or call routing applications.
+## Current State
+- **Phase 1 Complete**: Real-time ASR service with WebSocket support
+- **Frontend**: Professional dark-themed dashboard with live transcription
+- **Backend**: Express server with REST API and WebSocket endpoints
+- **Storage**: In-memory session and transcript management
 
-The project follows a full-stack TypeScript architecture with a React frontend and Express backend, using WebSocket connections for real-time audio streaming and transcript delivery.
+## Project Architecture
 
-## User Preferences
+```
+[ Browser Audio ] → [ Speech Recognition API ] → [ REST API ] → [ Storage ]
+                                                       ↓
+                                              [ WebSocket Streaming ]
+```
 
-Preferred communication style: Simple, everyday language.
+## Tech Stack
+- **Frontend**: React + TypeScript, TanStack Query, Tailwind CSS, Shadcn UI
+- **Backend**: Express.js, WebSocket (ws library)
+- **Validation**: Zod schemas
+- **Storage**: In-memory (MemStorage class)
 
-## System Architecture
+## Key Features
+1. **Live Transcription**: Browser-based speech recognition with real-time display
+2. **Session Management**: Create, track, and end ASR sessions
+3. **Transcript Storage**: Partial and final transcripts with confidence scores
+4. **Stats Dashboard**: Active sessions, total transcripts, latency metrics
+5. **API Documentation**: Visual display of REST and WebSocket endpoints
+6. **Theme Support**: Dark/light mode toggle
 
-### Frontend Architecture
-- **Framework**: React 18 with TypeScript
-- **Routing**: Wouter (lightweight client-side router)
-- **State Management**: TanStack React Query for server state and caching
-- **UI Components**: shadcn/ui component library built on Radix UI primitives
-- **Styling**: Tailwind CSS with CSS variables for theming (dark/light mode support)
-- **Build Tool**: Vite for development and production builds
+## API Endpoints
 
-### Backend Architecture
-- **Framework**: Express 5 with TypeScript
-- **Runtime**: Node.js with tsx for TypeScript execution
-- **API Pattern**: RESTful endpoints for session management, WebSocket for real-time streaming
-- **WebSocket**: Native ws library for bidirectional audio and transcript streaming
+### REST API
+- `POST /api/sessions` - Create new ASR session
+- `GET /api/sessions` - List all sessions
+- `GET /api/sessions/:id` - Get session details
+- `POST /api/sessions/:id/end` - End session
+- `GET /api/sessions/:id/transcripts` - Get session transcripts
+- `POST /api/sessions/:id/transcripts` - Add transcript to session
+- `GET /api/stats` - Get dashboard statistics
 
-### Real-Time Communication
-- **WebSocket Server**: Handles two connection types per session:
-  - Audio streams (incoming audio data from clients)
-  - Transcript streams (outgoing transcription results)
-- **Session Management**: Sessions track audio format (16kHz mono PCM default), status lifecycle, and metadata
+### WebSocket
+- `/ws?sessionId={id}&type=audio` - Stream audio data
+- `/ws?sessionId={id}&type=transcript` - Receive transcripts
 
-### Data Layer
-- **ORM**: Drizzle ORM with PostgreSQL dialect
-- **Schema Location**: `shared/schema.ts` contains Zod schemas for validation
-- **Current Storage**: In-memory storage implementation (`MemStorage`) for development
-- **Database Ready**: PostgreSQL configuration in `drizzle.config.ts` ready for production
+## File Structure
+```
+client/
+├── src/
+│   ├── components/
+│   │   ├── architecture-diagram.tsx  # System architecture display
+│   │   ├── live-transcription.tsx    # Main transcription component
+│   │   ├── sessions-list.tsx         # Session management panel
+│   │   ├── stats-cards.tsx           # Dashboard statistics
+│   │   ├── theme-provider.tsx        # Dark/light theme context
+│   │   ├── theme-toggle.tsx          # Theme switch button
+│   │   ├── transcript-display.tsx    # Transcript list view
+│   │   └── waveform-visualizer.tsx   # Audio level visualization
+│   ├── pages/
+│   │   └── dashboard.tsx             # Main dashboard page
+│   └── index.css                     # Design tokens and animations
 
-### Key Data Models
-- **Session**: Tracks streaming sessions with status (pending, streaming, ended, error), audio format configuration, and timestamps
-- **Transcript**: Stores transcription segments with type (partial/final), confidence scores, and timing information
-- **Stats**: Aggregated metrics for active sessions, total transcripts, and latency
+server/
+├── routes.ts    # REST API and WebSocket handlers
+└── storage.ts   # In-memory storage implementation
 
-### Build System
-- **Development**: Vite dev server with HMR, Express backend with tsx
-- **Production**: esbuild bundles server code, Vite builds client to `dist/public`
-- **Path Aliases**: `@/` maps to client source, `@shared/` maps to shared code
+shared/
+└── schema.ts    # TypeScript types and Zod schemas
+```
 
-## External Dependencies
+## Running the Project
+The application runs via `npm run dev` which starts both the Express backend and Vite dev server on port 5000.
 
-### Database
-- **PostgreSQL**: Primary database (configured via `DATABASE_URL` environment variable)
-- **Drizzle Kit**: Database migration tool (`db:push` script for schema sync)
-- **connect-pg-simple**: PostgreSQL session store for Express sessions
+## Design System
+- **Theme**: Professional dark tech theme with cyan/teal accents
+- **Colors**: Defined in `index.css` using HSL format
+- **Typography**: Inter font for UI, JetBrains Mono for code
+- **Animations**: Waveform, pulse, typing cursor, fade-in effects
 
-### UI Framework
-- **Radix UI**: Full suite of accessible, unstyled primitives (dialogs, menus, forms, etc.)
-- **shadcn/ui**: Pre-configured component library using Radix + Tailwind
-- **Lucide React**: Icon library
-
-### Real-Time Features
-- **ws**: WebSocket library for Node.js
-- **Web Speech API**: Browser-native speech recognition (used in development/demo mode)
-
-### Validation & Utilities
-- **Zod**: Schema validation for API requests and data models
-- **drizzle-zod**: Generates Zod schemas from Drizzle table definitions
-- **date-fns**: Date formatting utilities
-
-### Replit Integration
-- **@replit/vite-plugin-runtime-error-modal**: Error overlay for development
-- **@replit/vite-plugin-cartographer**: Development tooling
-- **@replit/vite-plugin-dev-banner**: Development environment indicator
+## Future Phases (Out of Scope)
+- Phase 2: Text-to-Speech (TTS)
+- Phase 3: Full duplex speech-to-speech
+- Phase 4: LLM integration and dialog orchestration
