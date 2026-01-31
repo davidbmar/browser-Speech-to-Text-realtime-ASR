@@ -51,10 +51,7 @@ export function TranscriptDisplay({
         {transcripts.map((transcript, index) => (
           <div
             key={transcript.id}
-            className={cn(
-              "fade-in-up",
-              transcript.type === "final" ? "opacity-100" : "opacity-70"
-            )}
+            className="border-b border-border/50 pb-3 last:border-0"
             data-testid={`transcript-item-${index}`}
           >
             <div className="flex items-start gap-3">
@@ -89,7 +86,7 @@ export function TranscriptDisplay({
         ))}
         
         {partialText && (
-          <div className="fade-in-up" data-testid="transcript-partial">
+          <div className="bg-muted/50 rounded p-2" data-testid="transcript-partial">
             <div className="flex items-start gap-3">
               {showTimestamps && (
                 <span className="text-xs text-muted-foreground font-mono shrink-0 pt-1">
