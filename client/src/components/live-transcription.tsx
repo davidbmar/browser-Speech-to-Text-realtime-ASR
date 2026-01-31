@@ -44,6 +44,8 @@ export function LiveTranscription({
   const analyserRef = useRef<AnalyserNode | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const isRecordingRef = useRef(false);
+  const isPausedRef = useRef(false);
 
   const checkBrowserSupport = useCallback(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -160,6 +162,7 @@ export function LiveTranscription({
 
     recognitionRef.current.onstart = () => {
       setIsRecording(true);
+      isRecordingRef.current = true;
       toast({
         title: "Recording Started",
         description: "Speak now to see live transcription.",
@@ -196,7 +199,7 @@ export function LiveTranscription({
     };
 
     recognitionRef.current.onend = () => {
-      if (isRecording && !isPaused) {
+      if (isRecordingRef.current && !isPausedRef.current) {
         try {
           recognitionRef.current?.start();
         } catch (e) {
@@ -212,9 +215,11 @@ export function LiveTranscription({
       console.error("Error starting recognition:", err);
       setError("Failed to start speech recognition. Please try again.");
     }
-  }, [checkBrowserSupport, isRecording, isPaused, onSessionStart, startAudioAnalysis, toast, postTranscript]);
+  }, [checkBrowserSupport, onSessionStart, startAudioAnalysis, toast, postTranscript]);
 
   const stopRecording = useCallback(async () => {
+    isRecordingRef.current = false;
+    isPausedRef.current = false;
     if (recognitionRef.current) {
       recognitionRef.current.stop();
       recognitionRef.current = null;
@@ -241,9 +246,11 @@ export function LiveTranscription({
 
   const togglePause = useCallback(() => {
     if (isPaused) {
+      isPausedRef.current = false;
       recognitionRef.current?.start();
       setIsPaused(false);
     } else {
+      isPausedRef.current = true;
       recognitionRef.current?.stop();
       setIsPaused(true);
     }
