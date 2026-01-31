@@ -1,0 +1,16 @@
+node_modules
+dist
+.git
+.gitignore
+.replit
+.cache
+.config
+.local
+.upm
+*.md
+!DEPLOYMENT.md
+attached_assets
+tests
+vitest.config.ts
+.env
+.env.*
