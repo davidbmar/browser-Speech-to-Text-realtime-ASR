@@ -2,12 +2,12 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Activity, Radio, Zap, BookOpen, Github } from "lucide-react";
+import { Activity, Radio, Zap, BookOpen } from "lucide-react";
+import { Link } from "wouter";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { StatsCards } from "@/components/stats-cards";
 import { LiveTranscription } from "@/components/live-transcription";
 import { SessionsList } from "@/components/sessions-list";
-import { ArchitectureDiagram, ApiEndpoints } from "@/components/architecture-diagram";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { Session, Stats } from "@shared/schema";
 
@@ -89,14 +89,12 @@ export default function Dashboard() {
           </div>
 
           <nav className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" className="gap-1 hidden sm:flex" data-testid="button-docs">
-              <BookOpen className="h-4 w-4" />
-              Docs
-            </Button>
-            <Button variant="ghost" size="sm" className="gap-1 hidden sm:flex" data-testid="button-github">
-              <Github className="h-4 w-4" />
-              GitHub
-            </Button>
+            <Link href="/docs">
+              <Button variant="ghost" size="sm" className="gap-1" data-testid="button-docs">
+                <BookOpen className="h-4 w-4" />
+                API Docs
+              </Button>
+            </Link>
             <ThemeToggle />
           </nav>
         </div>
@@ -139,11 +137,6 @@ export default function Dashboard() {
               isLoading={sessionsLoading}
             />
           </div>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-2">
-          <ArchitectureDiagram />
-          <ApiEndpoints />
         </div>
 
         <footer className="border-t pt-6 pb-4">
