@@ -1,0 +1,46 @@
+9a2446c69ceea6f9.js:2 Unrecognized feature: 'ambient-light-sensor'.
+
+9a2446c69ceea6f9.js:2 Unrecognized feature: 'battery'.
+9a2446c69ceea6f9.js:2 Unrecognized feature: 'execution-while-not-rendered'.
+9a2446c69ceea6f9.js:2 Unrecognized feature: 'execution-while-out-of-viewport'.
+9a2446c69ceea6f9.js:2 Unrecognized feature: 'layout-animations'.
+9a2446c69ceea6f9.js:2 Unrecognized feature: 'legacy-image-formats'.
+9a2446c69ceea6f9.js:2 Unrecognized feature: 'navigation-override'.
+9a2446c69ceea6f9.js:2 Unrecognized feature: 'oversized-images'.
+9a2446c69ceea6f9.js:2 Unrecognized feature: 'publickey-credentials'.
+9a2446c69ceea6f9.js:2 Unrecognized feature: 'speaker-selection'.
+9a2446c69ceea6f9.js:2 Unrecognized feature: 'unoptimized-images'.
+9a2446c69ceea6f9.js:2 Unrecognized feature: 'unsized-media'.
+9a2446c69ceea6f9.js:2 Unrecognized feature: 'pointer-lock'.
+9a2446c69ceea6f9.js:2 Allow attribute will take precedence over 'allowfullscreen'.
+9a2446c69ceea6f9.js:2 Allow attribute will take precedence over 'allowpaymentrequest'.
+workspace_iframe.htm…%2F&id=%3Ar25%3A:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+workspace_iframe.htm…%2F&id=%3Ar25%3A:32 Unrecognized feature: 'ambient-light-sensor'.
+workspace_iframe.htm…%2F&id=%3Ar25%3A:32 Unrecognized feature: 'battery'.
+workspace_iframe.htm…%2F&id=%3Ar25%3A:32 Unrecognized feature: 'execution-while-not-rendered'.
+workspace_iframe.htm…%2F&id=%3Ar25%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.
+workspace_iframe.htm…%2F&id=%3Ar25%3A:32 Unrecognized feature: 'layout-animations'.
+workspace_iframe.htm…%2F&id=%3Ar25%3A:32 Unrecognized feature: 'legacy-image-formats'.
+workspace_iframe.htm…%2F&id=%3Ar25%3A:32 Unrecognized feature: 'navigation-override'.
+workspace_iframe.htm…%2F&id=%3Ar25%3A:32 Unrecognized feature: 'oversized-images'.
+workspace_iframe.htm…%2F&id=%3Ar25%3A:32 Unrecognized feature: 'publickey-credentials'.
+workspace_iframe.htm…%2F&id=%3Ar25%3A:32 Unrecognized feature: 'speaker-selection'.
+workspace_iframe.htm…%2F&id=%3Ar25%3A:32 Unrecognized feature: 'unoptimized-images'.
+workspace_iframe.htm…%2F&id=%3Ar25%3A:32 Unrecognized feature: 'unsized-media'.
+workspace_iframe.htm…%2F&id=%3Ar25%3A:32 Allow attribute will take precedence over 'allowfullscreen'.
+workspace_iframe.htm…%2F&id=%3Ar25%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.
+client:745 WebSocket connection to 'wss://06d5112b-bd78-48d1-b1aa-af7309aed95b-00-ud9ugxjmwgdu.janeway.replit.dev/vite-hmr?token=2SJzANxdEUgi' failed: 
+client:755 WebSocket connection to 'wss://localhost:5173/?token=2SJzANxdEUgi' failed: 
+injected.js:37 [vite] failed to connect to websocket.
+your current setup:
+  (browser) 06d5112b-bd78-48d1-b1aa-af7309aed95b-00-ud9ugxjmwgdu.janeway.replit.dev/ <--[HTTP]--> localhost:5173/ (server)
+  (browser) 06d5112b-bd78-48d1-b1aa-af7309aed95b-00-ud9ugxjmwgdu.janeway.replit.dev:/vite-hmr <--[WebSocket (failing)]--> localhost:5173/ (server)
+Check out your Vite / network configuration and https://vite.dev/config/server-options.html#server-hmr .
+Real-Time-ASR:1 Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner.
+﻿
+
+Press cmd i to turn on code suggestions. Press cmd x to disable code suggestions.
+cmd
+i
+ to turn on code suggestions. Don't show again NEW
+
