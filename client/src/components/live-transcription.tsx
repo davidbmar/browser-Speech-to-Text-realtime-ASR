@@ -8,7 +8,16 @@ import { WaveformVisualizer, AudioLevelVisualizer } from "./waveform-visualizer"
 import { TranscriptDisplay } from "./transcript-display";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import type { Transcript, Session } from "@shared/schema";
+import type { Session } from "@shared/schema";
+
+interface Transcript {
+  id: string;
+  sessionId: string;
+  text: string;
+  type: "partial" | "final";
+  timestamp: string;
+  confidence?: number;
+}
 
 interface LiveTranscriptionProps {
   onSessionStart?: (session: Session) => void;
@@ -112,19 +121,30 @@ export function LiveTranscription({
     confidence?: number
   ) => {
     try {
-      const response = await apiRequest("POST", `/api/sessions/${sessionId}/transcripts`, {
-        text,
-        isFinal,
-        confidence,
+      const response = await fetch(`/api/sessions/${sessionId}/transcripts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, isFinal, confidence }),
       });
+      
+      if (!response.ok) {
+        console.error("Failed to post transcript:", response.status, response.statusText);
+        return;
+      }
+      
       const transcript = await response.json();
+      console.log("Transcript received:", transcript);
+      
       if (isFinal) {
-        setTranscripts((prev) => [...prev, transcript]);
+        setTranscripts((prev) => {
+          console.log("Updating transcripts, current count:", prev.length);
+          return [...prev, transcript];
+        });
         setPartialText("");
         onTranscriptUpdate?.();
       }
     } catch (err) {
-      console.error("Error posting transcript:", err);
+      console.error("Error posting transcript:", err instanceof Error ? err.message : err);
     }
   }, [onTranscriptUpdate]);
 
