@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Transcript } from "@shared/schema";
 
 interface TranscriptDisplayProps {
@@ -47,7 +46,7 @@ export function TranscriptDisplay({
   };
 
   return (
-    <ScrollArea className={cn("h-full", className)} ref={scrollRef}>
+    <div className={cn("h-full overflow-y-auto", className)} ref={scrollRef}>
       <div className="space-y-3 p-4">
         {transcripts.map((transcript, index) => (
           <div
@@ -109,6 +108,6 @@ export function TranscriptDisplay({
         
         <div ref={endRef} />
       </div>
-    </ScrollArea>
+    </div>
   );
 }
