@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Activity, Radio, Zap, BookOpen, BarChart3, List } from "lucide-react";
+import { Activity, Radio, Zap, BookOpen, BarChart3, List, Rocket, Lightbulb } from "lucide-react";
 import { Link } from "wouter";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LiveTranscription } from "@/components/live-transcription";
@@ -41,29 +41,42 @@ export default function Dashboard() {
                 VoiceStream <span className="gradient-text">ASR</span>
               </span>
             </div>
-            <Badge variant="secondary" className="hidden md:flex gap-1 text-xs">
+            <Badge variant="secondary" className="hidden lg:flex gap-1 text-xs">
               <Zap className="h-3 w-3" />
               Phase 1
             </Badge>
           </div>
 
           <nav className="flex items-center gap-1">
+            <Link href="/getting-started">
+              <Button variant="ghost" size="sm" className="gap-1" data-testid="button-getting-started">
+                <Rocket className="h-4 w-4" />
+                <span className="hidden md:inline">Get Started</span>
+              </Button>
+            </Link>
+            <Link href="/examples">
+              <Button variant="ghost" size="sm" className="gap-1" data-testid="button-examples">
+                <Lightbulb className="h-4 w-4" />
+                <span className="hidden md:inline">Examples</span>
+              </Button>
+            </Link>
+            <div className="hidden sm:block w-px h-6 bg-border mx-1" />
             <Link href="/stats">
               <Button variant="ghost" size="sm" className="gap-1" data-testid="button-stats">
                 <BarChart3 className="h-4 w-4" />
-                <span className="hidden sm:inline">Stats</span>
+                <span className="hidden lg:inline">Stats</span>
               </Button>
             </Link>
             <Link href="/sessions">
               <Button variant="ghost" size="sm" className="gap-1" data-testid="button-sessions">
                 <List className="h-4 w-4" />
-                <span className="hidden sm:inline">Sessions</span>
+                <span className="hidden lg:inline">Sessions</span>
               </Button>
             </Link>
             <Link href="/docs">
               <Button variant="ghost" size="sm" className="gap-1" data-testid="button-docs">
                 <BookOpen className="h-4 w-4" />
-                <span className="hidden sm:inline">API Docs</span>
+                <span className="hidden lg:inline">API</span>
               </Button>
             </Link>
             <ThemeToggle />
@@ -84,6 +97,9 @@ export default function Dashboard() {
           </div>
           <p className="text-muted-foreground max-w-2xl">
             Start recording to see real-time transcription with confidence scores.
+            <Link href="/getting-started" className="text-primary hover:underline ml-1">
+              New here? Check the guide.
+            </Link>
           </p>
         </div>
 
