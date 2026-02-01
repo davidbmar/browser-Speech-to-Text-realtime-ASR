@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Radio, Zap, Code, ArrowRight, Database, Globe, Webhook, Layers } from "lucide-react";
+import { ArrowLeft, Radio, Zap, Code, ArrowRight, Bot, MessageSquare, Volume2, Mic, Brain } from "lucide-react";
 import { Link } from "wouter";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -37,145 +37,100 @@ export default function ExamplesPage() {
         <div className="space-y-2 mb-8">
           <Badge variant="outline" className="mb-2">Developer Examples</Badge>
           <h1 className="text-3xl font-bold tracking-tight">
-            Integration Examples
+            Build a Voice Agent
           </h1>
           <p className="text-muted-foreground text-lg">
-            Copy-paste code examples for common integration patterns.
+            Create a conversational AI robot that listens, thinks, and speaks back.
           </p>
         </div>
 
         <section className="mb-10">
           <div className="flex items-center gap-2 mb-4">
-            <Globe className="h-5 w-5 text-primary" />
-            <h2 className="text-2xl font-semibold">Basic Integration</h2>
+            <Bot className="h-5 w-5 text-primary" />
+            <h2 className="text-2xl font-semibold">Voice Agent Architecture</h2>
           </div>
 
-          <Card className="mb-4">
-            <CardHeader>
-              <CardTitle className="text-lg">Vanilla JavaScript</CardTitle>
-              <CardDescription>
-                Integrate ASR into any web page without React
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <pre className="bg-muted p-4 rounded-md overflow-x-auto text-sm font-mono">
-                <code>{`<script>
-// Initialize speech recognition
-const recognition = new (window.SpeechRecognition || 
-  window.webkitSpeechRecognition)();
-recognition.continuous = true;
-recognition.interimResults = true;
-recognition.lang = 'en-US';
-
-// Create session on your server
-async function startSession() {
-  const res = await fetch('/api/sessions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ language: 'en-US', sampleRate: 16000 })
-  });
-  return res.json();
-}
-
-// Handle results
-recognition.onresult = async (event) => {
-  const result = event.results[event.results.length - 1];
-  const transcript = result[0].transcript;
-  const isFinal = result.isFinal;
-  
-  // Save to server
-  await fetch(\`/api/sessions/\${sessionId}/transcripts\`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      text: transcript,
-      confidence: result[0].confidence,
-      isFinal: isFinal
-    })
-  });
-  
-  // Update UI
-  document.getElementById('output').textContent = transcript;
-};
-
-// Start
-let sessionId;
-startSession().then(session => {
-  sessionId = session.id;
-  recognition.start();
-});
-</script>`}</code>
-              </pre>
+          <Card className="mb-6">
+            <CardContent className="pt-6">
+              <div className="bg-muted p-4 rounded-md text-center font-mono text-sm">
+                <div className="flex items-center justify-center gap-2 flex-wrap">
+                  <Badge variant="secondary" className="gap-1"><Mic className="h-3 w-3" /> User Speaks</Badge>
+                  <span>→</span>
+                  <Badge variant="secondary" className="gap-1"><Code className="h-3 w-3" /> ASR (This API)</Badge>
+                  <span>→</span>
+                  <Badge variant="secondary" className="gap-1"><Brain className="h-3 w-3" /> LLM (GPT/Claude)</Badge>
+                  <span>→</span>
+                  <Badge variant="secondary" className="gap-1"><Volume2 className="h-3 w-3" /> TTS (ElevenLabs)</Badge>
+                  <span>→</span>
+                  <Badge variant="secondary" className="gap-1"><MessageSquare className="h-3 w-3" /> Agent Speaks</Badge>
+                </div>
+              </div>
             </CardContent>
           </Card>
+        </section>
+
+        <section className="mb-10">
+          <div className="flex items-center gap-2 mb-4">
+            <Mic className="h-5 w-5 text-primary" />
+            <h2 className="text-2xl font-semibold">Step 1: Capture User Speech</h2>
+          </div>
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">React Hook</CardTitle>
+              <CardTitle className="text-lg">Listen for Voice Input</CardTitle>
               <CardDescription>
-                Custom hook for speech recognition in React apps
+                Use the ASR API to convert user speech to text
               </CardDescription>
             </CardHeader>
             <CardContent>
               <pre className="bg-muted p-4 rounded-md overflow-x-auto text-sm font-mono">
-                <code>{`import { useState, useCallback, useRef, useEffect } from 'react';
+                <code>{`class VoiceAgent {
+  constructor() {
+    this.recognition = new (window.SpeechRecognition || 
+      window.webkitSpeechRecognition)();
+    this.recognition.continuous = false; // Stop after one phrase
+    this.recognition.interimResults = false;
+    this.recognition.lang = 'en-US';
+    this.isListening = false;
+    this.sessionId = null;
+  }
 
-export function useSpeechRecognition() {
-  const [isListening, setIsListening] = useState(false);
-  const [transcript, setTranscript] = useState('');
-  const [transcripts, setTranscripts] = useState([]);
-  const recognitionRef = useRef(null);
+  async startSession() {
+    // Create ASR session on server
+    const res = await fetch('/api/sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ language: 'en-US', sampleRate: 16000 })
+    });
+    const session = await res.json();
+    this.sessionId = session.id;
+    return session;
+  }
 
-  useEffect(() => {
-    const SpeechRecognition = window.SpeechRecognition || 
-      window.webkitSpeechRecognition;
-    if (!SpeechRecognition) return;
-
-    recognitionRef.current = new SpeechRecognition();
-    recognitionRef.current.continuous = true;
-    recognitionRef.current.interimResults = true;
-
-    recognitionRef.current.onresult = (event) => {
-      const result = event.results[event.results.length - 1];
-      setTranscript(result[0].transcript);
+  listen() {
+    return new Promise((resolve, reject) => {
+      this.recognition.onresult = async (event) => {
+        const transcript = event.results[0][0].transcript;
+        const confidence = event.results[0][0].confidence;
+        
+        // Save transcript to server
+        await fetch(\`/api/sessions/\${this.sessionId}/transcripts\`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            text: transcript, 
+            confidence, 
+            isFinal: true 
+          })
+        });
+        
+        resolve(transcript);
+      };
       
-      if (result.isFinal) {
-        setTranscripts(prev => [...prev, {
-          text: result[0].transcript,
-          confidence: result[0].confidence,
-          isFinal: true
-        }]);
-      }
-    };
-
-    return () => recognitionRef.current?.stop();
-  }, []);
-
-  const start = useCallback(() => {
-    recognitionRef.current?.start();
-    setIsListening(true);
-  }, []);
-
-  const stop = useCallback(() => {
-    recognitionRef.current?.stop();
-    setIsListening(false);
-  }, []);
-
-  return { isListening, transcript, transcripts, start, stop };
-}
-
-// Usage:
-function MyComponent() {
-  const { isListening, transcript, start, stop } = useSpeechRecognition();
-  
-  return (
-    <div>
-      <button onClick={isListening ? stop : start}>
-        {isListening ? 'Stop' : 'Start'}
-      </button>
-      <p>{transcript}</p>
-    </div>
-  );
+      this.recognition.onerror = (event) => reject(event.error);
+      this.recognition.start();
+    });
+  }
 }`}</code>
               </pre>
             </CardContent>
@@ -184,197 +139,270 @@ function MyComponent() {
 
         <section className="mb-10">
           <div className="flex items-center gap-2 mb-4">
-            <Database className="h-5 w-5 text-primary" />
-            <h2 className="text-2xl font-semibold">Backend Integration</h2>
+            <Brain className="h-5 w-5 text-primary" />
+            <h2 className="text-2xl font-semibold">Step 2: Send to LLM</h2>
           </div>
-
-          <Card className="mb-4">
-            <CardHeader>
-              <CardTitle className="text-lg">PostgreSQL Storage</CardTitle>
-              <CardDescription>
-                Replace in-memory storage with PostgreSQL
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <pre className="bg-muted p-4 rounded-md overflow-x-auto text-sm font-mono">
-                <code>{`// server/storage.ts
-import { drizzle } from 'drizzle-orm/node-postgres';
-import { Pool } from 'pg';
-import { sessions, transcripts } from './schema';
-
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const db = drizzle(pool);
-
-export class PostgresStorage implements IStorage {
-  async createSession(data: InsertSession): Promise<Session> {
-    const [session] = await db.insert(sessions)
-      .values(data)
-      .returning();
-    return session;
-  }
-
-  async getSession(id: string): Promise<Session | undefined> {
-    const [session] = await db.select()
-      .from(sessions)
-      .where(eq(sessions.id, id));
-    return session;
-  }
-
-  async addTranscript(data: InsertTranscript): Promise<Transcript> {
-    const [transcript] = await db.insert(transcripts)
-      .values(data)
-      .returning();
-    return transcript;
-  }
-
-  async getTranscripts(sessionId: string): Promise<Transcript[]> {
-    return db.select()
-      .from(transcripts)
-      .where(eq(transcripts.sessionId, sessionId))
-      .orderBy(transcripts.timestamp);
-  }
-}`}</code>
-              </pre>
-            </CardContent>
-          </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">WebSocket Real-Time Updates</CardTitle>
+              <CardTitle className="text-lg">Get AI Response</CardTitle>
               <CardDescription>
-                Stream transcripts to connected clients in real-time
+                Send the transcript to an LLM (OpenAI, Claude, etc.) for a response
               </CardDescription>
             </CardHeader>
             <CardContent>
               <pre className="bg-muted p-4 rounded-md overflow-x-auto text-sm font-mono">
-                <code>{`// Client-side WebSocket connection
-const ws = new WebSocket(
-  \`wss://\${location.host}/ws?sessionId=\${sessionId}&type=transcript\`
-);
-
-ws.onmessage = (event) => {
-  const transcript = JSON.parse(event.data);
-  console.log('New transcript:', transcript.text);
-  
-  // Update your UI
-  appendTranscript(transcript);
-};
-
-ws.onclose = () => {
-  console.log('Connection closed');
-};
-
-// Server-side: broadcast to all clients
-// In server/routes.ts
-wss.on('connection', (ws, req) => {
-  const sessionId = new URL(req.url, 'http://localhost').searchParams.get('sessionId');
-  
-  // Store connection by session
-  if (!clients.has(sessionId)) {
-    clients.set(sessionId, new Set());
-  }
-  clients.get(sessionId).add(ws);
-  
-  ws.on('close', () => {
-    clients.get(sessionId)?.delete(ws);
-  });
-});
-
-// Broadcast new transcript
-function broadcastTranscript(sessionId, transcript) {
-  clients.get(sessionId)?.forEach(client => {
-    if (client.readyState === WebSocket.OPEN) {
-      client.send(JSON.stringify(transcript));
-    }
-  });
-}`}</code>
-              </pre>
-            </CardContent>
-          </Card>
-        </section>
-
-        <section className="mb-10">
-          <div className="flex items-center gap-2 mb-4">
-            <Layers className="h-5 w-5 text-primary" />
-            <h2 className="text-2xl font-semibold">Advanced Patterns</h2>
-          </div>
-
-          <Card className="mb-4">
-            <CardHeader>
-              <CardTitle className="text-lg">Cloud ASR Integration (Whisper)</CardTitle>
-              <CardDescription>
-                Replace browser speech with OpenAI Whisper for better accuracy
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <pre className="bg-muted p-4 rounded-md overflow-x-auto text-sm font-mono">
-                <code>{`// server/routes.ts - Add Whisper endpoint
+                <code>{`// Server-side endpoint: server/routes.ts
 import OpenAI from 'openai';
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-app.post('/api/transcribe', upload.single('audio'), async (req, res) => {
-  const transcription = await openai.audio.transcriptions.create({
-    file: fs.createReadStream(req.file.path),
-    model: 'whisper-1',
-    language: 'en',
-    response_format: 'verbose_json'
+// Conversation history per session
+const conversations = new Map();
+
+app.post('/api/sessions/:id/chat', async (req, res) => {
+  const { text } = req.body;
+  const sessionId = req.params.id;
+  
+  // Get or create conversation history
+  if (!conversations.has(sessionId)) {
+    conversations.set(sessionId, [
+      { role: 'system', content: 'You are a helpful voice assistant. Keep responses brief and conversational.' }
+    ]);
+  }
+  
+  const messages = conversations.get(sessionId);
+  messages.push({ role: 'user', content: text });
+  
+  // Get LLM response
+  const completion = await openai.chat.completions.create({
+    model: 'gpt-4o-mini',
+    messages: messages,
+    max_tokens: 150 // Keep responses short for voice
   });
   
-  // Save to session
-  const transcript = await storage.addTranscript({
-    sessionId: req.body.sessionId,
-    text: transcription.text,
-    confidence: 1.0,
-    isFinal: true
-  });
+  const reply = completion.choices[0].message.content;
+  messages.push({ role: 'assistant', content: reply });
   
-  res.json(transcript);
-});`}</code>
+  res.json({ reply });
+});
+
+// Client-side usage
+async function getAgentResponse(userText) {
+  const res = await fetch(\`/api/sessions/\${sessionId}/chat\`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: userText })
+  });
+  const data = await res.json();
+  return data.reply;
+}`}</code>
+              </pre>
+            </CardContent>
+          </Card>
+        </section>
+
+        <section className="mb-10">
+          <div className="flex items-center gap-2 mb-4">
+            <Volume2 className="h-5 w-5 text-primary" />
+            <h2 className="text-2xl font-semibold">Step 3: Speak the Response</h2>
+          </div>
+
+          <Card className="mb-4">
+            <CardHeader>
+              <CardTitle className="text-lg">Browser TTS (Free)</CardTitle>
+              <CardDescription>
+                Use the built-in Web Speech API for text-to-speech
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <pre className="bg-muted p-4 rounded-md overflow-x-auto text-sm font-mono">
+                <code>{`class VoiceAgent {
+  // ... previous code ...
+
+  speak(text) {
+    return new Promise((resolve) => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+      utterance.voice = speechSynthesis.getVoices()
+        .find(v => v.lang.startsWith('en')) || null;
+      
+      utterance.onend = () => resolve();
+      speechSynthesis.speak(utterance);
+    });
+  }
+}`}</code>
               </pre>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Webhook Notifications</CardTitle>
+              <CardTitle className="text-lg">ElevenLabs TTS (Premium Voice)</CardTitle>
               <CardDescription>
-                Send transcript updates to external services
+                Use ElevenLabs for natural-sounding AI voices
               </CardDescription>
             </CardHeader>
             <CardContent>
               <pre className="bg-muted p-4 rounded-md overflow-x-auto text-sm font-mono">
-                <code>{`// server/routes.ts - Add webhook support
-async function notifyWebhook(session, transcript) {
-  if (!session.webhookUrl) return;
+                <code>{`// Server-side: server/routes.ts
+app.post('/api/tts', async (req, res) => {
+  const { text, voiceId = 'EXAVITQu4vr4xnSDxMaL' } = req.body;
   
-  try {
-    await fetch(session.webhookUrl, {
+  const response = await fetch(
+    \`https://api.elevenlabs.io/v1/text-to-speech/\${voiceId}\`,
+    {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'X-Signature': generateSignature(transcript, session.webhookSecret)
+        'xi-api-key': process.env.ELEVENLABS_API_KEY,
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        event: 'transcript.created',
-        sessionId: session.id,
-        transcript: transcript
+        text: text,
+        model_id: 'eleven_monolingual_v1',
+        voice_settings: { stability: 0.5, similarity_boost: 0.75 }
       })
+    }
+  );
+  
+  const audioBuffer = await response.arrayBuffer();
+  res.set('Content-Type', 'audio/mpeg');
+  res.send(Buffer.from(audioBuffer));
+});
+
+// Client-side usage
+async function speakWithElevenLabs(text) {
+  const res = await fetch('/api/tts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text })
+  });
+  
+  const audioBlob = await res.blob();
+  const audioUrl = URL.createObjectURL(audioBlob);
+  const audio = new Audio(audioUrl);
+  
+  return new Promise((resolve) => {
+    audio.onended = () => {
+      URL.revokeObjectURL(audioUrl);
+      resolve();
+    };
+    audio.play();
+  });
+}`}</code>
+              </pre>
+            </CardContent>
+          </Card>
+        </section>
+
+        <section className="mb-10">
+          <div className="flex items-center gap-2 mb-4">
+            <Bot className="h-5 w-5 text-primary" />
+            <h2 className="text-2xl font-semibold">Complete Voice Agent</h2>
+          </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Full Conversation Loop</CardTitle>
+              <CardDescription>
+                Put it all together: listen → think → speak → repeat
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <pre className="bg-muted p-4 rounded-md overflow-x-auto text-sm font-mono">
+                <code>{`class VoiceAgent {
+  constructor() {
+    this.recognition = new (window.SpeechRecognition || 
+      window.webkitSpeechRecognition)();
+    this.recognition.continuous = false;
+    this.recognition.interimResults = false;
+    this.sessionId = null;
+    this.isRunning = false;
+  }
+
+  async start() {
+    // Create session
+    const res = await fetch('/api/sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ language: 'en-US', sampleRate: 16000 })
     });
-  } catch (error) {
-    console.error('Webhook failed:', error);
+    this.sessionId = (await res.json()).id;
+    this.isRunning = true;
+    
+    // Greet the user
+    await this.speak("Hello! I'm your voice assistant. How can I help?");
+    
+    // Start conversation loop
+    this.conversationLoop();
+  }
+
+  async conversationLoop() {
+    while (this.isRunning) {
+      try {
+        // 1. Listen for user input
+        console.log('Listening...');
+        const userText = await this.listen();
+        console.log('User said:', userText);
+        
+        // Check for exit commands
+        if (userText.toLowerCase().includes('goodbye')) {
+          await this.speak("Goodbye! Have a great day!");
+          this.stop();
+          break;
+        }
+        
+        // 2. Get AI response
+        console.log('Thinking...');
+        const response = await this.getResponse(userText);
+        console.log('Agent says:', response);
+        
+        // 3. Speak the response
+        await this.speak(response);
+        
+      } catch (error) {
+        console.error('Error:', error);
+        await this.speak("Sorry, I didn't catch that. Could you repeat?");
+      }
+    }
+  }
+
+  listen() {
+    return new Promise((resolve, reject) => {
+      this.recognition.onresult = (e) => resolve(e.results[0][0].transcript);
+      this.recognition.onerror = (e) => reject(e.error);
+      this.recognition.start();
+    });
+  }
+
+  async getResponse(text) {
+    const res = await fetch(\`/api/sessions/\${this.sessionId}/chat\`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
+    });
+    return (await res.json()).reply;
+  }
+
+  speak(text) {
+    return new Promise((resolve) => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.onend = () => resolve();
+      speechSynthesis.speak(utterance);
+    });
+  }
+
+  stop() {
+    this.isRunning = false;
+    this.recognition.stop();
   }
 }
 
-// Call after saving transcript
-app.post('/api/sessions/:id/transcripts', async (req, res) => {
-  const transcript = await storage.addTranscript({...});
-  const session = await storage.getSession(req.params.id);
-  
-  await notifyWebhook(session, transcript);
-  
-  res.json(transcript);
-});`}</code>
+// Usage
+const agent = new VoiceAgent();
+document.getElementById('start-btn').onclick = () => agent.start();
+document.getElementById('stop-btn').onclick = () => agent.stop();`}</code>
               </pre>
             </CardContent>
           </Card>
@@ -382,16 +410,16 @@ app.post('/api/sessions/:id/transcripts', async (req, res) => {
 
         <Card className="bg-primary/5 border-primary/20">
           <CardHeader>
-            <CardTitle>Need More Help?</CardTitle>
+            <CardTitle>Ready to Build Your Agent?</CardTitle>
             <CardDescription>
-              Check the API reference for complete endpoint documentation.
+              Start with the ASR demo, then add the LLM and TTS layers.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col sm:flex-row gap-3">
               <Link href="/">
                 <Button className="gap-2 w-full sm:w-auto" data-testid="button-try-demo">
-                  Try the Demo
+                  Try the ASR Demo
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
